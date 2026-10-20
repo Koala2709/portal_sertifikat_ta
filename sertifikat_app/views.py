@@ -1,3 +1,4 @@
+import time
 import os
 import logging
 import binascii
@@ -58,8 +59,26 @@ def login_view(request):
             paket_enkripsi = pickle.loads(paket_bytes)
             
             try:
+                # ==========================================
+                # ⏱️ STOPWATCH DEKRIPSI DIMULAI
+                # ==========================================
+                start_time_dekripsi = time.perf_counter()
+
                 # 3. Dekripsi file
                 data_siap_unduh = mesin_kripto.decrypt_file(paket_enkripsi)
+
+                # ==========================================
+                # ⏱️ STOPWATCH DEKRIPSI BERHENTI
+                # ==========================================
+                end_time_dekripsi = time.perf_counter()
+                waktu_dekripsi = end_time_dekripsi - start_time_dekripsi
+                
+                # Menampilkan log metrik ke Terminal Ubuntu
+                print("\n" + "="*55)
+                print(f"⏱️ DATA PAPER JUTISI - PERFORMA DEKRIPSI AES-RSA")
+                print(f"Waktu Komputasi  : {waktu_dekripsi:.4f} detik")
+                print("="*55 + "\n")
+
             except Exception as e:
                 return HttpResponse(f"Gagal mendekripsi file! Sistem mendeteksi kerusakan data. Error: {str(e)}", status=500)
             
@@ -92,21 +111,39 @@ def login_view(request):
 # FUNGSI ADMIN UPLOAD
 # ==========================================
 def admin_upload_view(request):
-    crypto_log = None 
+    crypto_log = None
     daftar_peserta = PesertaSertifikat.objects.all()
 
     if request.method == 'POST':
         peserta_id = request.POST.get('peserta_id')
         file_pdf_asli = request.FILES.get('file_sertifikat')
-        
+
         if peserta_id and file_pdf_asli:
             peserta = PesertaSertifikat.objects.get(id=peserta_id)
             
             data_mentah = file_pdf_asli.read()
             ukuran_asli = len(data_mentah)
-            
+
+            # ==========================================
+            # ⏱️ STOPWATCH ENKRIPSI DIMULAI
+            # ==========================================
+            start_time_enkripsi = time.perf_counter()
+
             # 1. Enkripsi (Menghasilkan Dictionary)
             paket_enkripsi = mesin_kripto.encrypt_file(data_mentah)
+            
+            # ==========================================
+            # ⏱️ STOPWATCH ENKRIPSI BERHENTI
+            # ==========================================
+            end_time_enkripsi = time.perf_counter()
+            waktu_enkripsi = end_time_enkripsi - start_time_enkripsi
+            
+            # Menampilkan log metrik ke Terminal Ubuntu untuk data JUTISI
+            print("\n" + "="*55)
+            print(f"⏱️ DATA PAPER JUTISI - PERFORMA ENKRIPSI AES-RSA")
+            print(f"Ukuran File Asli : {ukuran_asli} bytes")
+            print(f"Waktu Komputasi  : {waktu_enkripsi:.4f} detik")
+            print("="*55 + "\n")
             
             # 2. Ubah Dictionary Kripto menjadi format Bytes biner menggunakan Pickle
             paket_bytes = pickle.dumps(paket_enkripsi)
