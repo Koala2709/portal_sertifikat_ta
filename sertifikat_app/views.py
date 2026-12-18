@@ -2,7 +2,7 @@ import time
 import logging
 import binascii
 import pickle
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.http import HttpResponse
 from django.core.files.base import ContentFile
 from .crypto_utils import HybridCrypto
@@ -79,11 +79,13 @@ def login_view(request):
             ip_address = get_client_ip(request)
             logger.warning(ip_address)
 
-            return render(request, 'login.html', {
-                'error_message': 'Kredensial Tidak Valid! Aktivitas login gagal telah dicatat.'
-            })
+            # Simpan pesan error sementara di session lalu redirect ke GET (pola PRG)
+            request.session['login_error'] = 'Kredensial Tidak Valid! Aktivitas login gagal telah dicatat.'
+            return redirect(request.path)
 
-    return render(request, 'login.html')
+    # Ambil pesan error lalu hapus dari session agar hilang saat di-refresh
+    error_message = request.session.pop('login_error', None)
+    return render(request, 'login.html', {'error_message': error_message})
 
 # ==========================================
 # FUNGSI ADMIN UPLOAD
